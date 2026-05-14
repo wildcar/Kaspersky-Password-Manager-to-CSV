@@ -1,4 +1,3 @@
-import codecs
 from argparse import ArgumentParser
 
 
@@ -67,7 +66,7 @@ def main():
     websiteslist = []
     applicationslist = []
     noteslist = []
-    fd = codecs.open(file, 'r', "utf-8")
+    fd = open(file, 'r', encoding='utf-8')
     buf = fd.readline()
 
     #Start by reading Websites attributes until Applications section
@@ -158,7 +157,7 @@ def main():
     ''' csv '''
     '''Grupo'''
 
-    fd = codecs.open(documento, 'wb', 'utf-8')
+    fd = open(documento, 'w', encoding='utf-8')
 
     if nordpass:
         fd.write("name;url;username;password;note;cardholdername;cardnumber;cvc;expirydate;zipcode;folder;full_name;phone_number;email;address1;address2;city;country;state\n")
