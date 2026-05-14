@@ -45,6 +45,21 @@ class Note:
         return res
 
 
+def read_multiline(fd, first_line, prefix_len):
+    """Read a (possibly multiline) value starting from first_line.
+    Continues consuming lines until the '---' separator or EOF.
+    Returns the joined value with real newlines between original lines
+    (RFC 4180 multi-line CSV field); trailing blank lines are stripped."""
+    lines = [first_line[prefix_len:-1] if first_line.endswith('\n') else first_line[prefix_len:]]
+    nxt = fd.readline()
+    while nxt and nxt != '---\n':
+        lines.append(nxt[:-1] if nxt.endswith('\n') else nxt)
+        nxt = fd.readline()
+    while lines and lines[-1] == '':
+        lines.pop()
+    return '\n'.join(lines)
+
+
 def main():
 
     argsParser = ArgumentParser(description='Kaspersky Password Manager conveter to CSV')
@@ -96,12 +111,7 @@ def main():
 
             '''Comment'''
             buf = fd.readline()
-            buf = buf[:-1]
-            buf_tmp = fd.readline()
-            while buf_tmp != '\n':
-                buf += ' \\r ' + buf_tmp[:-1]
-                buf_tmp = fd.readline()
-            args.append(buf[9:])
+            args.append(read_multiline(fd, buf, 9))
 
             websiteslist.append(Websites(*args))
 
@@ -127,12 +137,7 @@ def main():
 
             '''Comment'''
             buf = fd.readline()
-            buf = buf[:-1]
-            buf_tmp = fd.readline()
-            while buf_tmp != '\n':
-                buf += ' \\r ' + buf_tmp[:-1]
-                buf_tmp = fd.readline()
-            args.append(buf[9:])
+            args.append(read_multiline(fd, buf, 9))
 
             applicationslist.append(Applications(*args))
         
@@ -145,13 +150,8 @@ def main():
 
             '''Text'''
             buf = fd.readline()
-            buf = buf[:-1]
-            buf_tmp = fd.readline()
-            while buf_tmp != '\n':
-                buf += ' \\r ' + buf_tmp[:-1]
-                buf_tmp = fd.readline()
-            args.append(buf[6:])
-    
+            args.append(read_multiline(fd, buf, 6))
+
             noteslist.append(Note(*args))
 
     ''' csv '''
