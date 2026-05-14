@@ -1,6 +1,20 @@
 from argparse import ArgumentParser
 
 
+def csv_escape(value, delimiter):
+    """RFC 4180 CSV field escaping: wrap in double quotes if the value contains
+    the delimiter, a double quote, or a newline; double any internal quotes."""
+    if value is None:
+        return ''
+    if any(ch in value for ch in (delimiter, '"', '\n', '\r')):
+        return '"' + value.replace('"', '""') + '"'
+    return value
+
+
+def join_row(fields, delimiter):
+    return delimiter.join(csv_escape(f, delimiter) for f in fields)
+
+
 class Websites:
     def __init__(self, name, url, login_name, login, password, comment):
         self.website = name
@@ -12,10 +26,10 @@ class Websites:
 
     def prepare_print(self, delimiter, nordpass=False):
         if nordpass:
-            res = self.website + delimiter + self.url + delimiter + self.login + delimiter + "\"" + self.password + "\"" + delimiter + "\"" + self.comment + "\""
+            fields = [self.website, self.url, self.login, self.password, self.comment]
         else:
-            res = 'Websites' + delimiter + self.website + delimiter + self.url + delimiter + self.login_name + delimiter + self.login + delimiter + "\"" + self.password + "\"" + delimiter + "\"" + self.comment + "\""
-        return res
+            fields = [self.website, self.url, self.login_name, self.login, self.password, self.comment]
+        return join_row(fields, delimiter)
 
 class Applications:
     def __init__(self, app, login_name, login, password, comment):
@@ -27,10 +41,10 @@ class Applications:
 
     def prepare_print(self, delimiter, nordpass=False):
         if nordpass:
-            res = self.app + delimiter*2 + self.login + delimiter + "\"" + self.password + "\"" + delimiter + "\"" + self.comment + "\""
+            fields = [self.app, '', self.login, self.password, self.comment]
         else:
-            res = 'Applications' + delimiter + self.app + delimiter +self.login_name + delimiter + self.login + delimiter + "\"" + self.password + "\"" + delimiter + "\"" + self.comment + "\""
-        return res
+            fields = [self.app, '', self.login_name, self.login, self.password, self.comment]
+        return join_row(fields, delimiter)
 
 class Note:
     def __init__(self, name, text):
@@ -39,10 +53,10 @@ class Note:
 
     def prepare_print(self, delimiter, nordpass=False):
         if nordpass:
-            res = self.name + delimiter*4 + "\"" + self.text + "\""
+            fields = [self.name, '', '', '', self.text]
         else:
-            res = 'Note' + delimiter + self.name + delimiter + "\"" + self.text + "\""
-        return res
+            fields = [self.name, '', '', '', '', self.text]
+        return join_row(fields, delimiter)
 
 
 def read_multiline(fd, first_line, prefix_len):
