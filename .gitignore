@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor / tool configs
+.claude/
+.vscode/
+.idea/
+
+# Generated CSV output and personal exports
+*.csv
+p.txt
