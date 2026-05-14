@@ -80,12 +80,14 @@ def main():
     argsParser.add_argument('-i', '--input_file', help='Kaspersky Password Manager export file')
     argsParser.add_argument('-o', '--output_file', default='converted_passwords.csv', type=str, help='Custom CSV file name')
     argsParser.add_argument('-n', '--nordpass', default=False, action='store_true', help='Convert to NordPass CSV')
+    argsParser.add_argument('-H', '--with-headers', default=False, action='store_true', help='Write a header row as the first line of the CSV')
 
     args = argsParser.parse_args()
 
     file = args.input_file
     documento = args.output_file
     nordpass = args.nordpass
+    with_headers = args.with_headers
 
     if file == None:
         argsParser.print_help()
@@ -173,8 +175,11 @@ def main():
 
     fd = open(documento, 'w', encoding='utf-8')
 
-    if nordpass:
-        fd.write("name;url;username;password;note;cardholdername;cardnumber;cvc;expirydate;zipcode;folder;full_name;phone_number;email;address1;address2;city;country;state\n")
+    if with_headers:
+        if nordpass:
+            fd.write("name;url;username;password;note;cardholdername;cardnumber;cvc;expirydate;zipcode;folder;full_name;phone_number;email;address1;address2;city;country;state\n")
+        else:
+            fd.write("Website name;Website URL;Login name;Login;Password;Comment\n")
     for aux in websiteslist:
         fd.write((aux.prepare_print(delimiter, nordpass)+'\n'))
 
